@@ -1,5 +1,9 @@
 # Picasso
 
+**[Windows x64 için indir (MSI)](https://github.com/mustafakrkmz/Picasso-Image-Viewer/releases/download/v0.1.0/Picasso-0.1.0-Windows-x64.msi)**
+
+Kurulum dosyasına çift tıklayın. Ardından Başlat menüsünden **Picasso Image Viewer** uygulamasını açın.
+
 Picasso, klasik Picasa Photo Viewer’dan esinlenen bir Windows fotoğraf görüntüleyicisidir. Bir fotoğrafı açtığınızda görüntü, masaüstünün üzerinde yarı saydam bir zeminle belirir. Fare tekerleğiyle ayrıntılara yaklaşabilir, ok tuşlarıyla aynı klasördeki diğer fotoğraflara geçebilirsiniz. Film şeridi dosyaları doğal sırada gösterir: `IMG_2.jpg`, `IMG_10.jpg` dosyasından önce gelir.
 
 ## Derleme ve ilk kullanım
