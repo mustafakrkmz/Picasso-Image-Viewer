@@ -1,0 +1,62 @@
+[package]
+name = "picasso"
+version = "0.1.0"
+edition = "2024"
+description = "Modern, ultra-fast Picasa Photo Viewer port with modern image format support"
+
+[dependencies]
+egui = { version = "0.37.0", default-features = false, features = [
+    "default_fonts",
+    "rayon",
+] }
+image = { version = "0.25.10", default-features = false, features = [
+    "rayon",
+    "bmp",
+    "dds",
+    "exr",
+    "ff",
+    "gif",
+    "hdr",
+    "ico",
+    "jpeg",
+    "png",
+    "pnm",
+    "qoi",
+    "tga",
+    "tiff",
+    "webp",
+] }
+gif = "0.14.2"
+image-webp = "0.2.4"
+jxl-oxide = { version = "0.12.6", features = ["moxcms"] }
+oxideav-avif = "0.0.18"
+resvg = "0.50.0"
+rawler = "0.8.0"
+kamadak-exif = "0.6.2"
+rfd = "0.18.0"
+natord = "1.0.9"
+rayon = "1.10"
+flate2 = "1.1"
+crossbeam-channel = "0.5"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_System_Com",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
