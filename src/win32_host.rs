@@ -37,9 +37,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::Shell::{DragAcceptFiles, DragFinish, DragQueryFileW, HDROP};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CS_DBLCLKS, CS_HREDRAW, CS_VREDRAW, CreateIcon, CreateWindowExW, DefWindowProcW,
+    CS_DBLCLKS, CS_HREDRAW, CS_VREDRAW, LoadIconW, CreateWindowExW, DefWindowProcW,
     DispatchMessageW, GWL_EXSTYLE, GWL_STYLE, GetClientRect, GetMessageW, GetWindowLongPtrW,
-    GetWindowRect, HICON, HTCLIENT, IDC_ARROW, IDC_HAND, IDC_IBEAM, IDC_SIZEALL, LoadCursorW,
+    GetWindowRect, HTCLIENT, IDC_ARROW, IDC_HAND, IDC_IBEAM, IDC_SIZEALL, LoadCursorW,
     MSG, PM_REMOVE, PeekMessageW, PostMessageW, PostQuitMessage, RegisterClassExW, SW_SHOW,
     SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOZORDER, SWP_SHOWWINDOW, SetCursor, SetForegroundWindow,
     SetTimer, SetWindowLongPtrW, SetWindowPos, SetWindowTextW, TranslateMessage, ULW_ALPHA,
@@ -50,7 +50,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_SIZE, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_TIMER, WM_XBUTTONDOWN, WM_XBUTTONUP, WNDCLASSEXW,
     WS_CLIPCHILDREN, WS_EX_APPWINDOW, WS_EX_LAYERED, WS_OVERLAPPEDWINDOW, WS_POPUP, WS_VISIBLE,
 };
-use windows::core::{HSTRING, w};
+use windows::core::{HSTRING, PCWSTR, w};
 
 use crate::app::{PicassoApp, WindowAction};
 use crate::sw_renderer::{SoftRenderer, color32_to_pbgra};
@@ -425,12 +425,7 @@ impl HostState {
     }
 }
 
-pub fn run_win32_app(
-    ctx: Context,
-    app: PicassoApp,
-    icon_rgba: &[u8],
-    icon_size: u32,
-) {
+pub fn run_win32_app(ctx: Context, app: PicassoApp) {
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
@@ -438,7 +433,8 @@ pub fn run_win32_app(
         let hinstance = GetModuleHandleW(None).expect("GetModuleHandleW failed");
         let class_name = w!("PicassoPhotoViewerWindowClass");
 
-        let hicon = create_hicon(icon_rgba, icon_size);
+        let hicon = LoadIconW(Some(hinstance.into()), PCWSTR(1usize as *const u16))
+            .expect("Missing Picasso icon resource");
 
         let wc = WNDCLASSEXW {
             cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
@@ -446,7 +442,7 @@ pub fn run_win32_app(
             lpfnWndProc: Some(wnd_proc),
             hInstance: hinstance.into(),
             hIcon: hicon,
-            hIconSm: hicon,
+
             hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
             lpszClassName: class_name,
             ..Default::default()
@@ -943,33 +939,6 @@ fn vk_to_egui_key(vk: u16) -> Option<Key> {
         0x54 => Some(Key::T),
         0x57 => Some(Key::W),
         _ => None,
-    }
-}
-
-fn create_hicon(rgba: &[u8], size: u32) -> HICON {
-    let px_count = (size * size) as usize;
-    if rgba.len() < px_count * 4 {
-        return HICON(null_mut());
-    }
-    let mut bgra = vec![0u8; px_count * 4];
-    for i in 0..px_count {
-        bgra[i * 4] = rgba[i * 4 + 2];
-        bgra[i * 4 + 1] = rgba[i * 4 + 1];
-        bgra[i * 4 + 2] = rgba[i * 4];
-        bgra[i * 4 + 3] = rgba[i * 4 + 3];
-    }
-    let mask = vec![0xFFu8; (px_count + 7) / 8];
-    unsafe {
-        CreateIcon(
-            None,
-            size as i32,
-            size as i32,
-            1,
-            32,
-            mask.as_ptr(),
-            bgra.as_ptr(),
-        )
-        .unwrap_or(HICON(null_mut()))
     }
 }
 
